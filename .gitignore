@@ -1,0 +1,23 @@
+# Generated proxy files
+winmm.def
+proxy.asm
+proxy_exports.inc
+
+# Build outputs
+*.obj
+*.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.zip
+
+# Runtime logs and dumps
+dos_listen_fix.log
+*.dmp
+
+# Editor / OS files
+.vs/
+.vscode/
+Thumbs.db
+.DS_Store
