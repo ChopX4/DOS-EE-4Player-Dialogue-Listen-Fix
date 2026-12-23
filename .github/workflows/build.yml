@@ -1,0 +1,50 @@
+name: Build winmm.dll
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Generate and compile proxy winmm.dll
+        shell: cmd
+        run: |
+          python gen_proxy.py
+          ml64 /nologo /c /Foproxy.obj proxy.asm
+          cl /nologo /O2 /MT /W4 /EHsc /LD dllmain.cpp proxy.obj /Fe:winmm.dll /link /DEF:winmm.def /OPT:REF /OPT:ICF
+
+      - name: Package zip
+        shell: pwsh
+        run: |
+          $files = @("winmm.dll")
+          if (Test-Path "README.md") { $files += "README.md" }
+          Compress-Archive -Path $files -DestinationPath "DOS-EE-Dialogue-Listen-Fix.zip" -Force
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DOS-EE-Dialogue-Listen-Fix
+          path: winmm.dll
+
+      - name: Attach to GitHub Release (on tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            DOS-EE-Dialogue-Listen-Fix.zip
+            winmm.dll
